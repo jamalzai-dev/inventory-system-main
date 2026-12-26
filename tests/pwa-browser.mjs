@@ -20,7 +20,7 @@ await db.owner.query('GRANT SELECT ON public.admin_account TO inventory_app; GRA
 const PgStore = connectPgSimple(session), sessionStore = new PgStore({ pool: db.pool, schemaName: 'public', tableName: 'inventory_sessions', createTableIfMissing: false });
 const repository = createInventoryRepository(db.pool), server = await startTestServer({ inventory: repository, store: sessionStore, admins: createAdminRepository(db.pool) });
 const browser = await chromium.launch({ channel: 'msedge', headless: true });
-const checks = [], errors = [], artifacts = 'tests/artifacts/phase-3b-4';
+const checks = [], errors = [], artifacts = 'tests/artifacts/phase-3b-5';
 await mkdir(artifacts, { recursive: true });
 const profile = await mkdtemp(resolve(artifacts, 'pwa-profile-'));
 let persistentContext;
@@ -102,6 +102,7 @@ try {
       for (const button of await actions.all()) {
         await button.scrollIntoViewIfNeeded(); const box=await button.boundingBox();
         assert.ok(box.width>=44&&box.height>=44,JSON.stringify({width,lang,dark,box}));
+        await button.click({trial:true, timeout:5000}); // Also reject controls covered by another action.
         assert.ok(box.x>=-1&&box.x+box.width<=width+1,JSON.stringify({width,lang,dark,box}));
       }
       await a.page.locator(`[data-record-id="${material.id}"] [data-i18n=adjustStock]`).click();
@@ -141,7 +142,7 @@ try {
     await a.page.goto(server.url + '/#materials'); await ready(a.page); await a.page.locator('#page-actions .primary').click(); await a.page.locator('#field-name').fill('Unsaved draft');
     const otherTab = await a.context.newPage(); await otherTab.goto(server.url + '/#materials'); await ready(otherTab);
     await otherTab.locator('#page-actions .primary').click(); await otherTab.locator('#field-name').fill('Other tab draft');
-    const workerSource = (await readFile('service-worker.js', 'utf8')).replace('kdru-public-v1', 'kdru-public-test-v2');
+    const workerSource = (await readFile('service-worker.js', 'utf8')).replace('kdru-public-v2', 'kdru-public-test-v3');
     server.app.use((req,res,next) => req.path === '/service-worker.js' ? res.type('js').set('Cache-Control','no-store').send(workerSource) : next());
     server.app.router.stack.unshift(server.app.router.stack.pop()); // Test-only upgraded worker response.
     await a.page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update());
@@ -151,7 +152,7 @@ try {
     assert.equal(await a.page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration()).waiting), true);
     await a.page.keyboard.press('Escape');
     await Promise.all([a.page.waitForEvent('domcontentloaded'), a.page.locator('[data-i18n=updateApp]').click()]); await ready(a.page);
-    assert.deepEqual(await a.page.evaluate(()=>caches.keys()), ['kdru-public-test-v2']);
+    assert.deepEqual(await a.page.evaluate(()=>caches.keys()), ['kdru-public-test-v3']);
     assert.equal(await otherTab.locator('#field-name').inputValue(), 'Other tab draft'); await otherTab.close();
     assert.deepEqual(await cachePaths(a.page), expectedCache);
   });

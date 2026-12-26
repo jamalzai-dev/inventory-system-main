@@ -208,7 +208,7 @@ try {
     assert.equal(download.suggestedFilename(), 'kdru-central-inventory-export.json');
     await download.saveAs(artifacts + '/central-export.json');
     assert.equal(await page.locator('input[type=file]').count(), 0);
-    assert.match(await page.locator('#page-content').innerText(), /not central inventory/);
+    assert.match(await page.locator('#page-content').innerText(), /separate from server records and will not be imported/);
   });
   await check('lost creation response retains its idempotency key across reload and creates only one record', async () => {
     let original;
@@ -234,7 +234,7 @@ try {
       await p.locator('[id^=removal-quantity]').fill('1.5'); await p.locator('#removal-form [type=submit]').click();
     }
     await Promise.all([page.locator('.confirm-dialog .primary').click(), b.page.locator('.confirm-dialog .primary').click()]);
-    for (const p of [page, b.page]) await p.waitForFunction(() => !document.querySelector('.confirm-dialog').open || !!document.querySelector('.confirm-dialog [data-i18n=removalExcess]'));
+    for (const p of [page, b.page]) await p.waitForFunction(() => !document.querySelector('.confirm-dialog')?.open || !!document.querySelector('.confirm-dialog [data-i18n=removalExcess]'));
     assert.equal((await list('materials')).find(row => row.id === second.id).quantity, '0.375');
     const failures = await page.locator('.confirm-dialog [data-i18n=removalExcess]').count() + await b.page.locator('.confirm-dialog [data-i18n=removalExcess]').count();
     assert.equal(failures, 1);

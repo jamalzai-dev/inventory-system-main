@@ -1,3 +1,4 @@
+import { frontendFiles } from '../server/frontend.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -10,13 +11,13 @@ test('public offline assets issue no session cookies while private pages and API
     const response = await client.request(path); assert.equal(response.status, 200, path); assert.equal(response.headers.get('set-cookie'), null, path);
     assert.equal(response.headers.get('cache-control'), 'no-store'); await response.arrayBuffer();
   }
-  for (const path of ['/', '/app/main.js','/app/pwa.js','/app/api.js']) assert.equal((await client.request(path)).status, 302);
+  for (const path of ['/', ...Array.from(frontendFiles().inventory, file=>'/'+file)]) assert.equal((await client.request(path)).status, 302);
   for (const path of ['/api/materials','/api/stock-movements']) assert.equal((await client.request(path)).status, 401);
 });
 test('worker ignores API traffic, all writes, protected assets and cross-origin requests', async () => {
   const events = {}, origin = 'https://inventory.test';
   vm.runInNewContext(await readFile('service-worker.js','utf8'), { URL, Set, self: { location: { origin }, addEventListener: (name, handler) => { events[name] = handler; } } });
-  for (const [path, method, mode] of [['/api/materials','GET','cors'],['/api/auth/session','GET','navigate'],['/api/stock-operations','POST','cors'],['/offline.html','POST','cors'],['/app/main.js','GET','cors'],['https://other.test/offline.html','GET','cors']]) {
+  for (const [path, method, mode] of [['/api/materials','GET','cors'],['/api/auth/session','GET','navigate'],['/api/stock-operations','POST','cors'],['/offline.html','POST','cors'],...Array.from(frontendFiles().inventory, file=>['/'+file,'GET','cors']),['https://other.test/offline.html','GET','cors']]) {
     let handled = false; events.fetch({ request: { url: new URL(path,origin).href, method, mode }, respondWith: () => { handled = true; } });
     assert.equal(handled, false, `${method} ${path}`);
   }

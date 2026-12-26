@@ -1,12 +1,11 @@
 # Shared Admin authentication (Step 2)
 
 The Express server protects the existing inventory with one shared Admin account.
-Inventory records still live in browser-local storage. This step does not migrate
-records, alter inventory rules, or add registration, roles or password resets.
+PostgreSQL holds both inventory records and server sessions.
 
 ## One-time setup on your PostgreSQL machine
 
-1. Run `npm ci` in the project root with Node.js 22 or later.
+1. Run `npm ci --include=dev` and `npm run build` in the project root with Node 24 LTS. Existing installations should verify prior setup without rerunning migrations or changing credentials.
 2. In pgAdmin, connect to **university_inventory** as the PostgreSQL administrator
    and run [002-inventory-sessions.sql](../db/migrations/002-inventory-sessions.sql)
    once. It adds `public.inventory_sessions`, its expiry index, and grants only
@@ -65,8 +64,7 @@ request. Run the same utility for future credential changes.
 
 ## Login, logout and sessions
 
-- `/login`, `/login/login.css`, and `/login/login.js` are public. The blank logo
-  container in `login.html` is reserved for the future official logo.
+- `/login`, referenced Vite login assets, shared framework code, logo and public PWA assets are available before authentication.
 - `GET /api/auth/csrf` initializes a session-bound CSRF token; the login page handles
   this automatically. Login and logout POST requests must send `X-CSRF-Token`.
 - `POST /api/auth/login` compares the shared username and bcrypt password hash and
@@ -80,13 +78,7 @@ request. Run the same utility for future credential changes.
 - The **Sign out** control sends `POST /api/auth/logout`, deletes the server session
   and clears the cookie. `GET /api/auth/session` returns 200 for a valid session or
   JSON 401 when unauthenticated. Other protected `/api/*` requests also return 401.
-- All inventory HTML, JavaScript, styles, icons and manifest/service-worker files
-  require authentication. The original explicit file allowlist is preserved;
-  database modules, server code, SQL, `.env`, tests and package files return 404.
-
-Signing out does not erase inventory or encrypt browser storage. Existing records
-remain associated with the same browser profile and origin. Keep the original port
-to preserve access to them. A later step will move inventory into PostgreSQL.
+- Inventory HTML and its private bundles require authentication. Express denies source directories, database configuration, SQL, tests, package files and `.env`. PostgreSQL data is unaffected by logout. Legacy exports and display preferences stay specific to the original browser origin.
 
 ## HTTPS behind Nginx
 
@@ -115,19 +107,4 @@ failed session storage, HTTPS cookies and private-file exclusions, alongside the
 existing inventory tests. Its test-only fixture uses synthetic credentials and an
 in-memory session store; `npm start` always uses PostgreSQL.
 
-Browser suites now log in through the real authentication endpoints. Set
-`TEST_ADMIN_USERNAME` and `TEST_ADMIN_PASSWORD` privately in your terminal, along
-with `PLAYWRIGHT_MODULE`/`BROWSER_CHANNEL` as needed, then run:
-
-```powershell
-npm run test:auth:browser
-npm run test:browser
-npm run test:qa
-node tests/stock-print-browser.mjs
-```
-
-Use the same masked-password technique above for `TEST_ADMIN_PASSWORD` and remove
-the variables afterward. Set `TEST_BASE_URL` if the server uses another port.
-Browser tests use disposable profiles and synthetic inventory. Screenshots and
-results are written to the Git-ignored `tests/artifacts` directory. No real
-inventory is seeded into PostgreSQL.
+Run the [isolated browser suites](ADMINISTRATOR-GUIDE.md) with generated test credentials only. The PWA suite exercises a real PostgreSQL session store. Never supply staff credentials to the fixture runner.

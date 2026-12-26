@@ -7,3 +7,5 @@ tests/artifacts/
 
 # Local implementation scratch files and verification logs.
 /work/
+
+/frontend/dist/

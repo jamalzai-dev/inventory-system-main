@@ -140,7 +140,7 @@ try {
   for(const dark of [false,true]){
    await page.evaluate(dark=>document.documentElement.dataset.theme=dark?'dark':'light',dark);
    const ratios=await page.evaluate(()=>{
-    const css=getComputedStyle(document.documentElement);const rgb=v=>{const hex=css.getPropertyValue(v).trim().slice(1);return [0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);};const lum=v=>{const [r,g,b]=rgb(v);return .2126*r+.7152*g+.0722*b;};const ratio=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05);};return [['--text','--surface',4.5],['--muted','--surface',4.5],['--good-text','--good-bg',4.5],['--low-text','--low-bg',4.5],['--out-text','--out-bg',4.5],['--on-accent','--accent',4.5],['--nav-muted','--nav',4.5],['--control-border','--surface',3]].map(([a,b,min])=>({a,b,min,ratio:ratio(a,b)}));
+    const css=getComputedStyle(document.documentElement);const rgb=v=>{const hex=css.getPropertyValue(v).trim().slice(1).replace(/^([0-9a-f])([0-9a-f])([0-9a-f])$/i,'$1$1$2$2$3$3');return [0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);};const lum=v=>{const [r,g,b]=rgb(v);return .2126*r+.7152*g+.0722*b;};const ratio=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05);};return [['--text','--surface',4.5],['--muted','--surface',4.5],['--good-text','--good-bg',4.5],['--low-text','--low-bg',4.5],['--out-text','--out-bg',4.5],['--on-accent','--accent',4.5],['--nav-muted','--nav',4.5],['--control-border','--surface',3]].map(([a,b,min])=>({a,b,min,ratio:ratio(a,b)}));
    });for(const result of ratios)assert.ok(result.ratio>=result.min,JSON.stringify(result));
   }
  });
@@ -148,4 +148,3 @@ try {
  await writeFile('tests/artifacts/browser-results.json',JSON.stringify({browser:browser.version(),base,checks,skipped,errors,failedRequests},null,2));
  console.log(`${checks.length} browser checks passed; ${skipped.length} skipped`);
 } finally { await browser.close(); }
-

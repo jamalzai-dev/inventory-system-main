@@ -36,7 +36,7 @@ const options = page.locator('[role=listbox] [role=option]');
 async function searchFor(value) {
   await search.fill(value);
   await page.waitForFunction(() => document.querySelector('#global-search-input').getAttribute('aria-expanded') === 'true');
-  // A changed query clears the old panel until its debounce completes.
+  // React renders the options for the current query in the same commit.
 }
 try {
   await page.goto(base);
@@ -53,7 +53,7 @@ try {
     assert.equal(await page.locator('.donut-center strong').innerText(), '4');
     for (const [status, count] of [['good', '2'], ['low', '1'], ['out', '1']]) assert.equal(await page.locator(`.legend-item[data-status=${status}] strong`).innerText(), count);
     assert.deepEqual(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), key), fixture);
-    assert.equal(await page.locator('.brand .logo-space > *').count(), 0);
+    assert.equal(await page.locator('.brand .logo-space img').evaluate(img => img.getAttribute('src') === '/assets/IT_Logo.png' && img.naturalWidth === 1254 && img.naturalHeight === 1254), true);
     await page.screenshot({ path: 'tests/artifacts/redesign-overview-desktop.png', fullPage: true });
   });
 

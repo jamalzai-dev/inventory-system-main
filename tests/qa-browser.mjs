@@ -33,7 +33,7 @@ await mkdir('tests/artifacts',{recursive:true});
 try {
   await check('record creation works when secure-context randomUUID is unavailable',async page=>{
     await page.evaluate(()=>Object.defineProperty(crypto,'randomUUID',{value:undefined,configurable:true}));await page.goto(base+'/#categories');await page.locator('#page-actions .primary').click();await page.locator('#field-name').fill('HTTP-compatible category');await page.locator('dialog form [type=submit]').click();await page.locator('.record-dialog').waitFor({state:'hidden'});
-    assert.equal(await page.locator('.record-dialog').isVisible(),false,await page.locator('#form-errors').textContent());
+    assert.equal(await page.locator('.record-dialog').isVisible(),false,await page.locator('#form-errors').allTextContents().then(messages=>messages.join()));
     const id=(await serverInventory()).categories.find(c=>c.name==='HTTP-compatible category').id;assert.match(id,/^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/);
   });
   await check('opening mobile navigation puts keyboard focus on a navigation item',async page=>{

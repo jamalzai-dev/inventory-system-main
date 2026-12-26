@@ -1,7 +1,6 @@
 # Install, update and remove the app
 
-The name is **KDRU IT Inventory**. The blue box icon is a neutral inventory symbol,
-not an official university emblem. The existing official-logo placeholder remains.
+The name is **KDRU IT Inventory**. The official IT Directorate logo is used for installation.
 The manifest includes 192/512 PNG icons with a safe maskable area and standalone
 display mode. Install from Edge/Chrome's address-bar/menu install action when offered.
 No extra installer or public account is needed.
@@ -36,6 +35,8 @@ be fetched without cookies; they contain no staff data. Logout does not need to
 delete those harmless assets. A first-ever offline visit cannot install a worker.
 
 ## Updates
+
+Phase 3B-5 keeps the worker URL, scope and manifest ID. The `kdru-public-v2` cache replaces v1 on activation and removes obsolete `university-it-shell-` caches. Unrelated caches remain intact. The old worker may serve previous public artwork until activation. Login and inventory bundles stay network-only. Browser and OS icon refresh timing may differ.
 
 Publish reviewed source as a coordinated release during a maintenance window.
 Bump the worker's `VERSION` when its cached public assets change. The new worker

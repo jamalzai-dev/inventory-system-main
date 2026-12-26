@@ -1,3 +1,4 @@
+import { frontendFiles } from '../server/frontend.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir, access } from 'node:fs/promises';
@@ -24,7 +25,11 @@ test('document links, application imports, HTML resources and manifest assets ex
   const manifest = JSON.parse(await read('manifest.webmanifest'));
   await exists(resolve(root, manifest.start_url));
   for (const icon of manifest.icons) await exists(resolve(root, icon.src));
-  assert.match(await read('assets/inventory.svg'), /<svg\s/);
+  for (const entry of ['index.html','login.html']) {
+    for (const [, path] of (await read('frontend/dist/'+entry)).matchAll(/(?:src|href)="\/([^"]+)"/g)) {
+      await exists(resolve(root,frontendFiles().login.has(path)||frontendFiles().inventory.has(path)?'frontend/dist':'',path));
+    }
+  }
   for (const [, resource] of (await read('service-worker.js')).matchAll(/'\.\/([^']+)'/g)) await exists(resolve(root, resource));
 });
 
@@ -33,15 +38,15 @@ test('authenticated server serves complete resources, excludes private files and
   const { url } = fixture;
   const client = testClient(url);
   assert.equal((await client.login()).status, 200);
-  for (const path of ['index.html','manifest.webmanifest','service-worker.js','assets/inventory.svg', ...(await readdir(resolve(root,'app'), {withFileTypes:true})).filter(entry=>entry.isFile()).map(entry=>`app/${entry.name}`), 'products.html','categories.html','suppliers.html','reports.html','orders.html','adjustments.html','log.html']) {
+  for (const path of ['index.html','manifest.webmanifest','service-worker.js','assets/IT_Logo.png','assets/favicon.png', ...frontendFiles().inventory,...frontendFiles().login, 'products.html','categories.html','suppliers.html','reports.html','orders.html','adjustments.html','log.html']) {
     const response = await client.request(`/${path}`);
     assert.equal(response.status, 200, path);
     assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
     assert.ok((await response.text()).length > 0, path);
-    if (path.endsWith('.svg')) assert.match(response.headers.get('content-type'), /image\/svg\+xml/);
+    if (path.endsWith('.png')) assert.match(response.headers.get('content-type'), /image\/png/);
     if (path.endsWith('.js')) assert.match(response.headers.get('content-type'), /text\/javascript/);
   }
-  for (const path of ['archive/index.html','Archive/index.html','tests/artifacts/export.json','README.md','%2e%2e/package.json','app/%2e%2e/package.json','missing.svg','%ZZ','app/config','app/config/db.js','app/config%2fdb.js','.env','.env.example','.env.local','package.json','package-lock.json','tools/check-db.mjs','server/app.js','db/migrations/002-inventory-sessions.sql']) assert.equal((await client.request(`/${path}`)).status,404,path);
+  for (const path of ['frontend/dist/index.html','frontend/src/main.jsx','app/api.js','app/main.js','assets/../.env','archive/index.html','Archive/index.html','tests/artifacts/export.json','README.md','%2e%2e/package.json','app/%2e%2e/package.json','missing.svg','%ZZ','app/config','app/config/db.js','app/config%2fdb.js','.env','.env.example','.env.local','package.json','package-lock.json','tools/check-db.mjs','server/app.js','db/migrations/002-inventory-sessions.sql']) assert.equal((await client.request(`/${path}`)).status,404,path);
   await assert.rejects(startTestServer({port:Number(new URL(url).port)}), {code:'EADDRINUSE'});
 });
 

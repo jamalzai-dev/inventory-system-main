@@ -1,3 +1,4 @@
+import { frontendFiles } from '../server/frontend.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import bcrypt from 'bcrypt';
@@ -9,8 +10,8 @@ import { setAdminCredentials, validateAdminCredentials, createAdminRepository } 
 test('public login assets load while pages, modules and APIs require authentication', async t => {
   const fixture = await startTestServer(); t.after(fixture.close);
   const client = testClient(fixture.url);
-  for (const path of ['/login', '/login/login.css', '/login/login.js']) assert.equal((await client.request(path)).status, 200, path);
-  for (const path of ['/', '/index.html', '/products.html', '/app/main.js', '/app/styles.css', '/app/search.js', '/app/dashboard.js', '/app/icons.js', '/assets/inventory.svg']) {
+  for (const path of ['/login', ...Array.from(frontendFiles().login, file=>'/'+file)]) assert.equal((await client.request(path)).status, 200, path);
+  for (const path of ['/', '/index.html', '/products.html', ...Array.from(frontendFiles().inventory, file=>'/'+file)]) {
     const response = await client.request(path); assert.equal(response.status, 302, path); assert.equal(response.headers.get('location'), '/login');
   }
   for (const path of ['/api/auth/session', '/api/materials']) assert.equal((await client.request(path)).status, 401);

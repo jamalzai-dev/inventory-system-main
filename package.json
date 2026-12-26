@@ -3,9 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "vite build --config frontend/vite.config.js",
+    "dev": "npm run build -- --watch",
+    "dev:server": "node --watch-path=frontend/dist/.vite --watch-path=server tools/serve.mjs",
+    "pretest": "npm run build",
     "start": "node tools/serve.mjs",
     "test": "node --test --test-concurrency=2 tests/*.test.js",
     "test:browser": "node tests/helpers/disposable-browser.mjs tests/browser.mjs",
+    "test:react:browser": "node tests/helpers/disposable-browser.mjs tests/react-browser.mjs tests/standalone-browser.mjs",
     "test:qa": "node tests/helpers/disposable-browser.mjs tests/qa-browser.mjs",
     "check:db": "node tools/check-db.mjs",
     "admin:set": "node tools/set-admin-credentials.mjs",
@@ -20,6 +25,11 @@
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.1",
     "express-session": "^1.19.0",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "vite": "8.3.8"
   }
 }

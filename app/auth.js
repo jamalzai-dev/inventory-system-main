@@ -22,7 +22,7 @@ export async function verifySession() {
     const response = await fetch('/api/auth/session', { cache: 'no-store' });
     if (response.status === 401) {
       window.dispatchEvent(new Event('inventory-session-expired'));
-      document.querySelector('#app')?.replaceChildren(); location.replace('/login');
+      location.replace('/login');
     }
   } catch { /* The server still enforces authentication on every protected request. */ }
   finally { checking = false; }

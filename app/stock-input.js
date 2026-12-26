@@ -2,8 +2,11 @@ import { units, decimal } from './decimal.js';
 
 // Accept the numerals staff type on English, Pashto and Arabic keyboards.
 // Separators for grouping and exponents remain invalid; the API still gets ASCII.
+export function normalizeNumerals(value) {
+  return value.trim().replace(/[۰-۹٠-٩]/g, char => String(char.charCodeAt(0) - (char <= '٩' ? 0x660 : 0x6f0))).replace(/٫/g, '.');
+}
 export function stockInput(value) {
-  const canonical = value.trim().replace(/[۰-۹٠-٩]/g, char => String(char.charCodeAt(0) - (char <= '٩' ? 0x660 : 0x6f0))).replace(/٫/g, '.');
+  const canonical = normalizeNumerals(value);
   if (units(canonical) <= 0n) throw new Error('removalQuantity');
   return canonical;
 }

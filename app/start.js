@@ -1,8 +1,6 @@
 // Keep direct-file users able to export from the SAME index.html storage context.
 // The supported application runs on HTTP; no writes occur in this recovery screen.
-if (location.protocol !== 'file:') {
-  import('./main.js');
-} else {
+if (location.protocol === 'file:') {
   const root = document.querySelector('#app');
   const box = document.createElement('section');
   box.className = 'card file-recovery';

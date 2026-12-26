@@ -1,3 +1,4 @@
+import { dist, frontendFiles } from './frontend.js';
 import express from 'express';
 import session from 'express-session';
 import bcrypt from 'bcrypt';
@@ -9,15 +10,15 @@ import { createInventoryRouter } from './inventory-routes.js';
 
 const root = resolve(import.meta.dirname, '..');
 const cookieName = 'inventory.sid';
-const protectedFiles = new Set(['index.html', 'products.html', 'categories.html', 'suppliers.html', 'reports.html', 'orders.html', 'adjustments.html', 'log.html', 'manifest.webmanifest', 'service-worker.js', 'assets/inventory.svg',
-  ...['start.js', 'main.js', 'data.js', 'i18n.js', 'ui.js', 'preferences.js', 'auth.js', 'styles.css', 'icons.js', 'search.js', 'dashboard.js', 'api.js', 'store.js', 'decimal.js', 'stock-input.js', 'pwa.js'].map(name => `app/${name}`)]);
-const publicFiles = new Set(['login/login.css', 'login/login.js', 'service-worker.js', 'manifest.webmanifest', 'offline.html', 'offline.css', 'offline.js', 'assets/icon-192.png', 'assets/icon-512.png']);
+const protectedFiles = new Set(['index.html','products.html','categories.html','suppliers.html','reports.html','orders.html','adjustments.html','log.html']);
+const publicFiles = new Set(['service-worker.js','manifest.webmanifest','offline.html','offline.css','offline.js','assets/icon-192.png','assets/icon-512.png','assets/IT_Logo.png','assets/favicon.png']);
 const sessionCall = (object, method) => new Promise((done, reject) => object[method](error => error ? reject(error) : done()));
 
 // Dependencies are explicit for tests; the real entry point always supplies PostgreSQL.
 export async function createApp({ config, store, admins, inventory, loginLimit = 10 }) {
   if (!store || !admins || !inventory) throw new Error('A session store, admin repository and inventory repository are required.');
   const app = express();
+  const { login, inventory: bundles } = frontendFiles();
   app.disable('x-powered-by');
   if (config.trustProxy) app.set('trust proxy', 'loopback');
   const dummyHash = await bcrypt.hash(randomBytes(32).toString('hex'), 12);
@@ -28,10 +29,13 @@ export async function createApp({ config, store, admins, inventory, loginLimit =
       'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" });
     next();
   });
-  function serve(file, res) { return res.sendFile(resolve(root, file), { cacheControl: false, lastModified: false }); }
+  function serve(file, res) {
+    const built = file === 'index.html' || file === 'login.html' || bundles.has(file) || login.has(file);
+    return res.sendFile(resolve(built ? dist : root, file), { cacheControl: false, lastModified: false });
+  }
   app.use((req, res, next) => {
-    if (['GET', 'HEAD'].includes(req.method) && publicFiles.has(req.path.slice(1))) return serve(req.path.slice(1), res);
-    if (req.path === '/login' || req.path.startsWith('/api/') || req.path === '/' || protectedFiles.has(req.path.slice(1))) return next();
+    if (['GET', 'HEAD'].includes(req.method) && (publicFiles.has(req.path.slice(1)) || login.has(req.path.slice(1)))) return serve(req.path.slice(1), res);
+    if (req.path === '/login' || req.path.startsWith('/api/') || req.path === '/' || protectedFiles.has(req.path.slice(1)) || bundles.has(req.path.slice(1))) return next();
     return res.status(404).send('Not found');
   });
   app.use(express.json({ limit: '4kb' }));
@@ -96,7 +100,7 @@ export async function createApp({ config, store, admins, inventory, loginLimit =
   app.use('/api', createInventoryRouter(inventory, csrf));
   app.use((req, res) => {
     const file = req.path === '/' ? 'index.html' : req.path.slice(1);
-    if (['GET', 'HEAD'].includes(req.method) && protectedFiles.has(file)) return serve(file, res);
+    if (['GET', 'HEAD'].includes(req.method) && (protectedFiles.has(file) || bundles.has(file))) return serve(file, res);
     if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'Not found.' });
     res.status(404).send('Not found');
   });

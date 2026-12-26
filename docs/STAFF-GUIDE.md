@@ -11,7 +11,7 @@
    or Remove Stock, enter the quantity, check the resulting quantity and confirm
    once. English/Pashto numerals and up to three decimal places are accepted.
    Reason is optional. The server checks the actual balance before saving.
-5. **Batch removal:** Materials → Remove Materials. Choose each material, add it to
+5. **Batch removal:** Materials → Remove Stock. Choose each material, add it to
    the selection, enter quantities, review once and confirm once. Every selected
    change succeeds together or none do. The same batch interface supports additions.
 6. **Delete:** permanently deletes only a record the server can safely remove.
@@ -26,8 +26,12 @@
 9. Search at the top works throughout the application. Reports provides all-inventory
    or category printing. Unknown prices are excluded from the clearly labelled total.
 10. Wait for a success message. If the connection fails, do not recreate an uncertain
-    operation in another tab. Keep its tab open, close the dialog, reconnect, then
+    operation in another tab. Keep its tab open, reconnect, then
     use Retry safely. The same operation identifier prevents double deductions.
+
+Overview counts open the matching materials list. Use the category, stock status and sort controls to narrow results. The top search accepts names, serials and related records. Arrow keys move between results, Enter opens one and Escape closes the list. On phones, use the menu beside search.
+
+Use **Stock movement history** in Materials or Reports for all activity. Open Edit on a material and choose Stock movement history for that item. Closing history keeps your draft. Reports prints all active records or a selected category. Check the preview before printing. Data exports downloads read-only JSON. An administrator can recover the database from a PostgreSQL backup.
 
 If another member changes a record while you edit it, review the conflict and load
 the latest version. Do not force an old edit over new information. Refresh, switch

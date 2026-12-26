@@ -15,10 +15,10 @@ page.on('pageerror', error => errors.push(error.message));
 await mkdir('tests/artifacts', { recursive: true });
 async function check(name, action) { await action(); checks.push(name); console.log('PASS', name); }
 try {
-  await check('direct inventory access redirects to an accessible login page with an empty logo area', async () => {
+  await check('direct inventory access redirects to an accessible login page with the supplied university logo', async () => {
     await page.goto(base + '/products.html');
     assert.equal(new URL(page.url()).pathname, '/login');
-    assert.equal(await page.locator('.logo-space > *').count(), 0);
+    assert.equal(await page.locator('.logo-space img').evaluate(img => img.getAttribute('src') === '/assets/IT_Logo.png' && img.naturalWidth === 1254 && img.naturalHeight === 1254), true);
     assert.equal(await page.locator('#password').getAttribute('type'), 'password');
     for (const id of ['username', 'password']) assert.equal(await page.locator('#' + id).evaluate(input => input.labels.length), 1);
     await page.locator('#username').focus(); await page.keyboard.press('Tab');

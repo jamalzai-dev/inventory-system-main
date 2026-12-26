@@ -149,7 +149,7 @@ try {
       const contrasts = await page.evaluate(() => {
         const css = getComputedStyle(document.documentElement);
         const luminance = token => {
-          const hex = css.getPropertyValue(token).trim().slice(1);
+          const hex = css.getPropertyValue(token).trim().slice(1).replace(/^([0-9a-f])([0-9a-f])([0-9a-f])$/i,'$1$1$2$2$3$3');
           const values = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
           return values[0] * .2126 + values[1] * .7152 + values[2] * .0722;
         };
@@ -166,7 +166,8 @@ try {
       await page.locator('[data-language=ps]').click();
       assert.equal(await page.locator('[data-language=ps]').getAttribute('aria-pressed'), 'true');
       assert.equal(await page.locator('[data-language=ps]').evaluate(node => node === document.activeElement), true);
-      assert.ok(await page.locator('.translation-note').innerText());
+      assert.equal(await page.locator('.translation-note').count(),0);
+      assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
       assert.equal(await page.locator('.topbar .language-button,.topbar .theme-button,.topbar [data-i18n=signOut]').count(), 0);
     }
     await page.emulateMedia({ reducedMotion: 'reduce' });

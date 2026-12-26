@@ -1,8 +1,8 @@
 # PostgreSQL frontend integration
 
-Phase 3B-3 now implements the server-backed frontend. See the
+The [React workspace](SYSTEM-OVERVIEW.md) retains the Phase 3B-3 API and store contracts. See the
 [implementation, audit mapping, architecture and verification report](PHASE-3B-3-VERIFICATION.md)
-for current behavior. The planning notes below are retained as historical contract
+for the original integration. The planning notes below are retained as historical contract
 analysis; their “future/not implemented” wording describes the pre-integration state.
 
 ## Historical planning notes

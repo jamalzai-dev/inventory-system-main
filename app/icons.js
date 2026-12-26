@@ -1,5 +1,5 @@
 // One local outline icon family. No remote assets or user-provided SVG markup.
-const paths = {
+export const paths = {
   dashboard: ['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
   package: ['m12 3 9 5v8l-9 5-9-5V8z', 'm3 8 9 5 9-5M12 13v8M7.5 5.5l9 5'],
   layers: ['m12 3 10 5-10 5L2 8z', 'm2 12 10 5 10-5M2 16l10 5 10-5'],
@@ -20,9 +20,3 @@ const paths = {
   moon: ['M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z'],
   logout: ['M9 4H4v16h5M9 12h12m-5-5 5 5-5 5']
 };
-export function icon(name) {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  for (const [key,value] of Object.entries({viewBox:'0 0 24 24',width:20,height:20,fill:'none',stroke:'currentColor','stroke-width':1.7,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false',class:'icon'})) svg.setAttribute(key,value);
-  for (const d of paths[name] || paths.package) { const path = document.createElementNS(svg.namespaceURI,'path'); path.setAttribute('d',d); svg.append(path); }
-  return svg;
-}

@@ -2,17 +2,23 @@
 
 ## Start the existing local installation
 
-Use Node 22+ and PostgreSQL with the existing reviewed schema, session table,
+Use Node 24 LTS and PostgreSQL with the existing reviewed schema, session table,
 creation-receipt migration and shared Admin. Keep the private `.env` outside Git.
 See [authentication setup](AUTHENTICATION.md) for configuration. From the project:
 
 ```powershell
+npm ci --include=dev
+npm run build
 npm start
 ```
 
 Open `http://127.0.0.1:8080`. Restart an old process after installing reviewed code.
-No new npm dependencies are required by Phase 3B-4. The app still binds only to
+The build requires Vite and React. After a successful build subsequent starts only need `npm start`. Keep the built HTML, manifest and hashed assets together. The app still binds only to
 loopback. Do not expose port 8080 or PostgreSQL directly to staff computers.
+
+## Release review
+
+Follow [deployment instructions](DEPLOYMENT.md) for the Express origin, HTTPS and rollback. Keep the logo files in `assets/` with the build. Obtain the licensed Bahij Badr webfont and verify Pashto with staff before typography sign-off. See [system overview](SYSTEM-OVERVIEW.md). Do not run SQL, change credentials or clear browser profiles to repair a missing build.
 
 ## Optional archive migration
 
@@ -72,6 +78,7 @@ npm test
 node tests/helpers/disposable-browser.mjs tests/auth-browser.mjs tests/browser.mjs tests/redesign-browser.mjs tests/redesign-edge-browser.mjs tests/stock-print-browser.mjs tests/qa-browser.mjs tests/ui-stabilization-browser.mjs
 node tests/integration-browser.mjs
 node tests/pwa-browser.mjs
+npm run test:react:browser
 git diff --check
 ```
 

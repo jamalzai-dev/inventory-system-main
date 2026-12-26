@@ -19,7 +19,7 @@ export async function isolatedPostgres() {
   const password = randomBytes(32).toString('hex');
   const passwordFile = join(root, 'password');
   const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^PG/i.test(name)));
-  const exec = (name, args) => run(executable(name), args, { windowsHide: true, env, timeout: 30000 });
+  const exec = (name, args) => run(executable(name), args, { windowsHide: true, env, timeout: name === 'initdb' ? 120000 : 30000 });
   let started = false, owner, pool;
   async function close() {
     if (pool) await pool.end();

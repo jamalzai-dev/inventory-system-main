@@ -21,7 +21,8 @@ export class InventoryStore {
   }
   get blocked() { return this.status !== 'ready' || this.busy || !!this.pending || this.journalError; }
   subscribe(callback) { this.listeners.add(callback); return () => this.listeners.delete(callback); }
-  emit() { this.listeners.forEach(callback => callback(this)); }
+  revision = 0;
+  emit() { this.revision++; this.listeners.forEach(callback => callback(this)); }
   clear() { this.generation++; this.data = empty(); this.ready = false; this.status = 'auth'; this.emit(); }
   refresh() {
     if (this.flight) return this.flight;
@@ -87,5 +88,8 @@ export class InventoryStore {
   update(resource, record, body) { return this.submit({ method: 'PATCH', path: `/api/${resource}/${record.id}`, headers: { 'If-Match': `"${record.version}"` }, body }); }
   remove(resource, record) { return this.submit({ method: 'DELETE', path: `/api/${resource}/${record.id}`, headers: { 'If-Match': `"${record.version}"` } }); }
   stock(type, items, reason) { return this.submit({ method: 'POST', path: '/api/stock-operations', headers: {}, body: { operationId: createId(), type, items, reason } }); }
+  archive(record) {
+    return this.submit({method: 'PATCH', path: `/api/materials/${record.id}/archive`, headers: {'If-Match': `"${record.version}"`}, body: {archived: !record.archived}});
+  }
   retry() { return this.submit(null, true); }
 }

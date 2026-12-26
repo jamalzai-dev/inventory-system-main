@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'node:url';
 import session from 'express-session';
@@ -13,7 +14,10 @@ try {
   let config;
   try { config = readServerConfig(); }
   catch (error) { console.error(error.message); process.exitCode = 1; }
-  if (config) {
+  if (config && !existsSync(new URL('../frontend/dist/.vite/manifest.json', import.meta.url))) {
+    console.error('Frontend build missing. Run npm run build before starting Express.');
+    process.exitCode = 1;
+  } else if (config) {
     database = await import('../app/config/db.js');
     await database.checkDatabaseConnection();
     // Read-only checks: no automatic schema creation or admin seeding.

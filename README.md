@@ -1,12 +1,14 @@
 # University IT Inventory
 
-A lightweight English/Pashto inventory application for a university IT department. Modular vanilla JavaScript with no frontend build step. Express protects the inventory with a shared Admin login and PostgreSQL-backed sessions.
+A lightweight English/Pashto inventory application for a university IT department. React 19 and Vite provide the staff interface. Express protects the inventory with a shared Admin login and PostgreSQL-backed sessions.
 
 ## Run locally
 
-Use Node.js 22 or later. First complete the [authentication setup](docs/AUTHENTICATION.md): install dependencies, run the separate session-table migration in pgAdmin, configure the private session secret, and set the shared Admin credentials. From this folder:
+Use Node 24 LTS (tested with 24.15.0) and the existing configured PostgreSQL installation. Preserve the private `.env` and Admin credentials. For a new installation read [authentication](docs/AUTHENTICATION.md) and the [administrator guide](docs/ADMINISTRATOR-GUIDE.md). No schema change is required for this UI release. From the repository root run
 
 ```powershell
+npm ci --include=dev
+npm run build
 npm start
 ```
 
@@ -22,6 +24,12 @@ npm start
 The server always binds to `127.0.0.1`; `PORT=0` selects an available port and prints its URL. Invalid ports and occupied ports produce a clear error. Changing ports changes the origin for preferences and legacy browser exports, but not the central PostgreSQL inventory. To return to the default, run `Remove-Item Env:PORT` in that terminal.
 
 **Before moving from the old file:// location or a different hostname/port, export your inventory there.** Opening the updated index.html directly at its original file path displays an export-only recovery screen. Browser storage does not move with the project files. See [migration and recovery](docs/MIGRATION.md).
+
+## Development and release layout
+
+`npm start` serves the existing production build through Express. Rebuild after changing frontend source. The generated `frontend/dist` is ignored by Git. For local development, run `npm run dev` in one terminal. After the first build, run `npm run dev:server` in another on Windows. It watches the manifest and server code. Refresh after the server restarts. Both workflows use the same Express origin and session checks. Use a disposable development database for edits.
+
+React entries, pages, hooks, forms and CSS live under `frontend/`. The API, store, i18n and calculation modules remain in `app/`. The supplied `assets/IT_Logo.png` and its derivatives ship locally. Bahij Badr was unavailable. See [architecture and typography](docs/SYSTEM-OVERVIEW.md), [deployment](docs/DEPLOYMENT.md) and [Phase 3B-5 verification](docs/PHASE-3B-5-VERIFICATION.md).
 
 ## Features
 
@@ -55,7 +63,7 @@ Materials now have a direct Adjust Stock action with an exact resulting-balance 
 
 ## PostgreSQL connection setup (Step 1)
 
-Install Node.js 22+ and run `npm ci` from the project root. Install and start
+Install Node.js 24 LTS and run `npm ci` from the project root. Install and start
 PostgreSQL on the same machine before checking the connection. The existing
 `university_inventory` database and `inventory_app` role must already be configured;
 this step does not create or alter tables or seed records.
@@ -131,6 +139,8 @@ npm test
 $env:PLAYWRIGHT_MODULE='C:\Users\Naqib-PC\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\node_modules\playwright'
 node tests/helpers/disposable-browser.mjs tests/auth-browser.mjs tests/browser.mjs tests/redesign-browser.mjs tests/redesign-edge-browser.mjs tests/stock-print-browser.mjs tests/qa-browser.mjs tests/ui-stabilization-browser.mjs
 node tests/integration-browser.mjs
+node tests/pwa-browser.mjs
+npm run test:react:browser
 ```
 
 Runtime paths are machine-specific. Playwright uses installed Edge by default;
@@ -138,4 +148,4 @@ Runtime paths are machine-specific. Playwright uses installed Edge by default;
 synthetic sessions and its own disposable PostgreSQL cluster, without reading
 `.env` or staff browser profiles. Fixtures use private child-process IPC, not HTTP
 maintenance endpoints. Screenshots, JSON results and synthetic exports are saved
-under `tests/artifacts` (ignored by Git). See [verification](docs/PHASE-3B-3-VERIFICATION.md).
+under `tests/artifacts` (ignored by Git). See [verification](docs/PHASE-3B-5-VERIFICATION.md).

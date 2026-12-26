@@ -1,5 +1,5 @@
 // Bump VERSION whenever these public resources change. Never cache private pages.
-const VERSION = 'kdru-public-v1';
+const VERSION = 'kdru-public-v2';
 const PUBLIC = ['/offline.html', '/offline.css', '/offline.js', '/manifest.webmanifest', '/assets/icon-192.png', '/assets/icon-512.png'];
 const allowed = new Set(PUBLIC.map(path => new URL(path, self.location.origin).href));
 self.addEventListener('install', event => event.waitUntil((async () => {

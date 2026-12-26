@@ -1,4 +1,8 @@
-# Current verification — Phase 3B-4
+# Phase 3B-5 verification
+
+Run `npm ci --include=dev` and the [administrator test commands](ADMINISTRATOR-GUIDE.md). `npm test` first builds both React entries. The browser runners exercise those production files on disposable Express servers. The React suite saves the full bilingual review at `tests/artifacts/phase-3b-5/screens/`. See [results and limitations](PHASE-3B-5-VERIFICATION.md). Older counts and standalone commands below are historical.
+
+# Historical verification — Phase 3B-4
 
 See [final stabilization verification](PHASE-3B-4-VERIFICATION.md) for exact final
 counts, evidence, manual limits and the optional archive migration. Run commands

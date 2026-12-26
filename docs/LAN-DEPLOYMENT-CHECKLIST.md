@@ -13,7 +13,7 @@ reverse-proxy and scheduled-task configuration.
    and session-table CRUD. Review existing grants rather than blindly executing a
    blanket GRANT. Runtime must not be superuser, table owner or have DDL powers.
 3. Review/apply optional archive migration 004 only after backup/rehearsal and approval.
-4. Configure a supervised Node service/restart policy for the chosen OS. Express
+4. Prepare the matching React build and manifest using the [release procedure](DEPLOYMENT.md). Configure a supervised Node service/restart policy for the chosen OS. Express
    remains bound to `127.0.0.1`; do not change it to all interfaces as a shortcut.
 5. Put a reviewed Nginx/reverse-proxy configuration on the same host. Restrict its
    HTTPS port to the approved university LAN/VPN. Do not serve the project directory

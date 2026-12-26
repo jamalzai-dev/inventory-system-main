@@ -4,6 +4,8 @@ This procedure is prepared for the current Windows/Node/PostgreSQL installation.
 Nothing schedules a task, changes credentials or restores production automatically.
 Browser JSON export is a convenience report, not a database backup.
 
+The React **Data exports** page omits movement history, sessions, Admin credentials and retry receipts. Its JSON cannot restore PostgreSQL. Protect downloads containing inventory details. Preserve the source release, lockfile, official artwork and private configuration recovery procedure separately from dumps. Rebuild the matching UI using `npm ci --include=dev` and `npm run build` in the recovery environment before testing Express reads.
+
 ## What is saved
 
 Use PostgreSQL custom-format `pg_dump`. It includes schema, constraints, categories,
@@ -102,6 +104,7 @@ The automated synthetic rehearsal can be rerun safely:
 
 ```powershell
 $env:TEST_PG_BIN='C:\Program Files\PostgreSQL\18\bin'
+npm run build
 node --test tests/backup-postgres.test.js
 ```
 
